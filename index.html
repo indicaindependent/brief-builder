@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Universal Brief Builder: Pin 0 and PHD Gatlin</title>
+<meta name="description" content="Build, check and export expert briefs for Pin 0 chambers and PHD Gatlin cartridges and belts. Free, open source, runs in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <p class="kicker">INDICA INDEPENDENT MEDIA . UNIVERSAL BRIEF BUILDER</p>
+  <h1>Build an expert brief</h1>
+  <p class="lead">One format for Pin 0 chambers (<code>pin0-pack/1</code>), PHD Gatlin cartridges (<code>pin0-pack/2</code>) and 14-cartridge belts (<code>pin0-belt/1</code>). Everything stays in your browser: nothing is uploaded.</p>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-cart" aria-selected="true" aria-controls="panel-cart">Cartridge or chamber</button>
+    <button role="tab" id="tab-belt" aria-selected="false" aria-controls="panel-belt">Belt (14 cartridges)</button>
+  </nav>
+</header>
+
+<main>
+<section id="panel-cart" role="tabpanel" aria-labelledby="tab-cart">
+  <div class="cols">
+    <form id="cart" class="card" autocomplete="off" novalidate>
+      <h2>1. Start</h2>
+      <div class="row">
+        <label>Format
+          <select name="format"><option value="pin0-pack/2">PHD Gatlin cartridge (pin0-pack/2)</option><option value="pin0-pack/1">Pin 0 chamber (pin0-pack/1)</option></select>
+        </label>
+        <label>Slot <select name="slot"></select></label>
+      </div>
+      <details class="import"><summary>Or open an existing brief (.json)</summary>
+        <input type="file" id="open-file" accept=".json,application/json">
+        <textarea id="paste" rows="4" placeholder="...or paste the JSON here"></textarea>
+        <button type="button" id="load-paste" class="ghost">Load pasted JSON</button>
+      </details>
+
+      <h2>2. Who is this expert?</h2>
+      <label>Title <input name="title" placeholder="Scam Shield"></label>
+      <label>Purpose (one line) <input name="purpose" placeholder="Spots scams and says what to do next"></label>
+      <div class="row v2">
+        <label>Cartridge ID <input name="cartridge_id" placeholder="scam-shield"></label>
+        <label>Stack <select name="stack"></select></label>
+        <label>Care level <select name="care_level"><option value="navigator">Navigator: explain, prepare, refer</option><option value="coach">Coach: skills and plans</option><option value="tool">Tool: documents and checklists</option></select></label>
+      </div>
+      <div class="row">
+        <label>Risk <select name="risk"><option value="LOW">LOW</option><option value="HIGH">HIGH (health, law, money, safety)</option></select></label>
+        <label>Answer kind <select name="answer_kind"><option value="advise">advise</option><option value="create">create</option></select></label>
+      </div>
+
+      <h2>3. When should it answer?</h2>
+      <label>Signals (one per line: words people use) <textarea name="signals" rows="3"></textarea></label>
+      <label>In scope (one per line) <textarea name="scope_in" rows="3"></textarea></label>
+      <label>Out of scope (one per line) <textarea name="scope_out" rows="3"></textarea></label>
+      <div class="v2">
+        <label>Red flags (one per line: triggers a referral) <textarea name="red_flags" rows="2"></textarea></label>
+        <label>Refer to (one per line: which professionals) <textarea name="refer_to" rows="2"></textarea></label>
+      </div>
+
+      <h2>4. The brief</h2>
+      <label>Brief (Markdown) <textarea name="brief_md" rows="12" placeholder="Front matter, then what this expert knows, how it answers, and what it never does."></textarea></label>
+      <label>Sources (one https link per line) <textarea name="sources" rows="3"></textarea></label>
+
+      <h2>5. Freshness (SMART TTL)</h2>
+      <div class="row">
+        <label>Fresh until <input name="fresh_until" type="date"></label>
+        <label class="v2">Refreshed at <input name="refreshed_at" placeholder="2026-12-25T17:00:00Z"></label>
+        <label class="v2">TTL days (max 30) <input name="ttl_days" type="number" min="1" max="30" value="30"></label>
+      </div>
+      <label class="v2">What this refresh added <input name="refresh_notes" placeholder="First issue"></label>
+      <div class="row v2">
+        <label>Locale <input name="locale" value="en-US"></label>
+        <label>License <select name="license"><option>CC-BY-4.0</option><option>Apache-2.0</option><option>CC0-1.0</option></select></label>
+      </div>
+
+      <h2>6. Test questions</h2>
+      <p class="small">At least 6 for a cartridge (1 for a Pin 0 chamber). One per line: the question, then <code>=></code> and the slot or cartridge it should reach.</p>
+      <textarea name="tests" rows="6" placeholder="Someone called saying my grandson is in jail and needs bail money => scam-shield"></textarea>
+    </form>
+
+    <aside class="side">
+      <section class="card" aria-live="polite">
+        <h2>Check</h2>
+        <p id="verdict" class="verdict"></p>
+        <ul id="problems" class="problems"></ul>
+        <p id="ttl" class="ttl"></p>
+      </section>
+      <section class="card">
+        <h2>Preview</h2>
+        <div id="preview" class="round"></div>
+      </section>
+      <section class="card">
+        <h2>Save</h2>
+        <button type="button" id="download">Download brief (.json)</button>
+        <p id="saved" class="small" role="status"></p>
+      </section>
+    </aside>
+  </div>
+</section>
+
+<section id="panel-belt" role="tabpanel" aria-labelledby="tab-belt" hidden>
+  <div class="cols">
+    <form id="belt" class="card" autocomplete="off" novalidate>
+      <h2>Belt</h2>
+      <div class="row">
+        <label>Belt ID <input name="belt_id" placeholder="home-front"></label>
+        <label>Title <input name="title" placeholder="Home Front"></label>
+      </div>
+      <label>Description <input name="description"></label>
+      <h2>Load 14 cartridges</h2>
+      <p class="small">Pick the 14 cartridge files. Each is checked, and its SHA-256 is linked into the belt so a changed file can't pass as the original.</p>
+      <input type="file" id="belt-files" accept=".json,application/json" multiple>
+      <ol id="belt-list" class="belt"></ol>
+    </form>
+    <aside class="side">
+      <section class="card" aria-live="polite"><h2>Check</h2><p id="bverdict" class="verdict"></p><ul id="bproblems" class="problems"></ul></section>
+      <section class="card"><h2>Save</h2><button type="button" id="bdownload">Download belt (.json)</button><p id="bsaved" class="small" role="status"></p></section>
+    </aside>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <p>Open source: code Apache-2.0, schema in <a href="schema/pin0-pack.schema.json">schema/</a>. Briefs you write are yours; the PHD Gatlin belts use CC BY 4.0. <a href="https://github.com/indicaindependent/brief-builder">Source on GitHub</a>.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
