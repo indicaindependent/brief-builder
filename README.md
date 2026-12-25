@@ -27,7 +27,7 @@ Every shipped Pin 0 chamber pack still passes unchanged; the tests check all 12.
 - `validate.js`: the checks, shared by the browser and the tests.
 - `schema/pin0-pack.schema.json`, `schema/pin0-belt.schema.json`: the same rules as JSON Schema (draft 2020-12), for any other tool.
 - `examples/format-example.cartridge.json`: a Pin 0 chamber carried into `pin0-pack/2`.
-- `tests/`: `node --test tests/`.
+- `tests/`: `node --test tests/*.test.mjs`.
 
 ## License
 Code and schema: Apache-2.0 ([LICENSE](LICENSE)). Briefs you write are yours. The PHD Gatlin belts are published under CC BY 4.0.
